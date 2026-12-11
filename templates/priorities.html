@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Monitoring priorities · {{ project_name }}{% endblock %}
+{% block content %}
+<section class="page-title-row"><div><div class="eyebrow">STATION-LEVEL SCREENING</div><h1>Monitoring priorities</h1><p class="lead">Identify stations that may warrant closer investigation using repeated observations and selected parameter exceedances.</p></div><span class="title-icon">◎</span></section>
+<div class="notice notice-warning"><b>Interpret with care</b><span>Priority scores are preliminary screening indicators. They do not independently establish that groundwater is unsafe or confirm long-term contamination.</span></div>
+<section class="metric-grid three-metrics">
+  <article class="metric-card"><div class="metric-top"><span>Stations ranked</span><span class="metric-symbol">⌖</span></div><strong>{{ total_stations }}</strong><small>Repeated-observation station groups</small></article>
+  <article class="metric-card"><div class="metric-top"><span>Highest priority score</span><span class="metric-symbol">↗</span></div><strong>{{ top_score }}</strong><small>Maximum score in current results</small></article>
+  <article class="metric-card"><div class="metric-top"><span>Average priority score</span><span class="metric-symbol">∿</span></div><strong>{{ mean_score }}</strong><small>Across ranked stations</small></article>
+</section>
+<section class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">TOP 10</div><h2>Station priority score comparison</h2></div><a class="text-link" href="{{ url_for('download', filename='groundwater_priority_results.csv') }}">Download all scores ↗</a></div><div class="chart-wrap extra-tall"><canvas data-chart='{{ chart|tojson }}'></canvas></div></section>
+<section class="panel table-panel"><div class="panel-heading"><div><div class="eyebrow">RANKED STATIONS</div><h2>Highest-priority stations</h2></div></div><div class="table-scroll"><table><thead><tr><th>Station</th><th>Observations</th><th>Hardness flags</th><th>Chloride flags</th><th>Sulphate flags</th><th>Priority score</th></tr></thead><tbody>{% for row in records %}<tr><td><b>{{ row.Station }}</b></td><td>{{ row.Observations }}</td><td>{{ row.Hardness_Exceedances }}</td><td>{{ row.Chloride_Exceedances }}</td><td>{{ row.Sulphate_Exceedances }}</td><td><span class="score-chip">{{ "%.2f"|format(row.Priority_Score) }}</span></td></tr>{% endfor %}</tbody></table></div><p class="chart-note">The station priority formula uses demonstration weights and does not include population exposure.</p></section>
+{% endblock %}

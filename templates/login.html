@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Officer Login | Tamil Nadu Groundwater Monitoring</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+    <main class="login-container">
+        <div class="login-brand">
+            <div class="login-logo">💧</div>
+            <div>
+                <h1>TAMIL NADU</h1>
+                <p>GROUNDWATER MONITORING PORTAL</p>
+            </div>
+        </div>
+
+        <div class="login-card">
+            <span class="eyebrow">RESTRICTED DEMONSTRATION ACCESS</span>
+            <h2>Officer Login</h2>
+            <p class="login-description">
+                Sign in to access groundwater monitoring and analytics.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <label for="username">Officer username</label>
+                <input type="text" id="username" name="username"
+                       placeholder="Enter username" required autofocus>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Enter password" required>
+
+                <button class="btn btn-primary login-button" type="submit">
+                    Sign in to portal →
+                </button>
+            </form>
+
+            <div class="login-demo">
+                <strong>Academic demonstration</strong>
+                <span>This is a locally hosted student project prototype.</span>
+            </div>
+        </div>
+
+        <p class="login-footer">
+            Tamil Nadu Groundwater Monitoring · Decision Support Prototype
+        </p>
+    </main>
+</body>
+</html>

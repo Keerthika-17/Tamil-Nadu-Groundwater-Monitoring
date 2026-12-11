@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}District analysis · {{ project_name }}{% endblock %}
+{% block content %}
+<section class="page-title-row"><div><div class="eyebrow">SPATIAL COMPARISON</div><h1>District analysis</h1><p class="lead">Explore groundwater measurements and compare district-level patterns.</p></div><span class="title-icon">⌖</span></section>
+<section class="panel filter-panel"><form method="get" class="filter-form"><label for="district">Choose a district</label><select id="district" name="district">{% for district in districts %}<option value="{{ district }}" {% if district == selected %}selected{% endif %}>{{ district }}</option>{% endfor %}</select><button class="btn btn-primary" type="submit">View district</button></form><span class="filter-hint">{{ observation_count }} observation(s) in {{ selected }}</span></section>
+<section class="metric-grid two-metrics">
+  <article class="metric-card"><div class="metric-top"><span>Average groundwater pH</span><span class="metric-symbol">◉</span></div><strong>{{ avg_ph }}</strong><small>Selected district mean</small></article>
+  <article class="metric-card"><div class="metric-top"><span>Average electrical conductivity</span><span class="metric-symbol">ϟ</span></div><strong>{{ avg_ec }}</strong><small>Selected district mean · verify source units</small></article>
+</section>
+<section class="section-grid">
+  <article class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">SELECTED DISTRICT</div><h2>Average pH by station</h2></div></div><div class="chart-wrap tall"><canvas data-chart='{{ ph_chart|tojson }}'></canvas></div></article>
+  <article class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">STATEWIDE COMPARISON</div><h2>Top 10 districts by average EC</h2></div></div><div class="chart-wrap tall"><canvas data-chart='{{ ec_chart|tojson }}'></canvas></div><p class="chart-note">Electrical conductivity units should be verified against the original dataset metadata before interpreting values.</p></article>
+</section>
+{% endblock %}

@@ -1,0 +1,365 @@
+
+{% extends "base.html" %}
+
+{% block title %}Visual Analytics · {{ project_name }}{% endblock %}
+
+{% block content %}
+
+<section class="page-title-row">
+    <div>
+        <div class="eyebrow">ADVANCED DATA VISUALISATION</div>
+        <h1>Visual Analytics</h1>
+        <p class="muted">
+            Explore water-quality indicators, compare monitoring stations
+            and view district-wise screening concerns.
+        </p>
+    </div>
+    <div class="title-icon">◉</div>
+</section>
+
+<!-- AUTOMATIC SMART INSIGHTS -->
+<section class="panel visual-section">
+    <div class="panel-heading">
+        <div>
+            <div class="eyebrow">AUTOMATED OBSERVATIONS</div>
+            <h2>What does the data tell us?</h2>
+            <p class="muted">Key findings generated from the current groundwater dataset.</p>
+        </div>
+        <span class="pill">Live insights</span>
+    </div>
+
+    <div class="insight-grid">
+        {% for insight in insights %}
+        <article class="insight-card">
+            <div class="insight-icon">{{ loop.index }}</div>
+            <div>
+                <h3>{{ insight.title }}</h3>
+                <strong>{{ insight.value }}</strong>
+                <p>{{ insight.description }}</p>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- PARAMETER GAUGES -->
+<section class="panel visual-section">
+    <div class="panel-heading">
+        <div>
+            <div class="eyebrow">WATER QUALITY INDICATORS</div>
+            <h2>Parameter gauges
+    <span class="info-tip" title="Gauge values show dataset averages. The display percentage is scale usage, not a water safety score.">i</span>
+</h2>
+            <p class="muted">Average values across all cleaned groundwater observations.</p>
+        </div>
+        <span class="pill">5 parameters</span>
+    </div>
+
+    <div class="gauge-grid">
+        {% for gauge in gauges %}
+        <article class="gauge-card">
+            <div class="gauge-ring"
+                 style="--gauge-angle: {{ gauge.percent * 3.6 }}deg;">
+                <div class="gauge-inner">
+                    <strong>{{ gauge.value }}</strong>
+                    <small>{{ gauge.unit }}</small>
+                </div>
+            </div>
+            <h3>{{ gauge.label }}</h3>
+            <div class="gauge-percentage">{{ gauge.percent }}% of display scale</div>
+            <p>{{ gauge.note }}</p>
+        </article>
+        {% endfor %}
+    </div>
+
+    <p class="chart-note">
+        Gauge percentages represent visual scale usage, not contamination
+        percentages or safety scores. Screening references are indicative
+        project thresholds.
+    </p>
+</section>
+
+<!-- STATION COMPARISON -->
+<section class="panel visual-section">
+    <div class="panel-heading">
+        <div>
+            <div class="eyebrow">STATION-LEVEL ANALYSIS</div>
+            <h2>Compare two monitoring stations
+    <span class="info-tip" title="Each station's readings are averaged across its available observations.">i</span>
+</h2>
+            <p class="muted">
+                Select any two stations to compare their average readings.
+            </p>
+        </div>
+        <span class="pill">{{ station_data|length }} station locations</span>
+    </div>
+
+    {% if station_data|length >= 2 %}
+
+    <div class="station-select-grid">
+        <div class="filter-field">
+            <label for="stationOne">First monitoring station</label>
+            <select id="stationOne">
+                {% for station in station_data %}
+                <option value="{{ loop.index0 }}"
+                    {% if loop.index == 1 %}selected{% endif %}>
+                    {{ station.label }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="stationTwo">Second monitoring station</label>
+            <select id="stationTwo">
+                {% for station in station_data %}
+                <option value="{{ loop.index0 }}"
+                    {% if loop.index == 2 %}selected{% endif %}>
+                    {{ station.label }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="comparison-heading">
+        <div class="comparison-station">
+            <span class="comparison-dot first-dot"></span>
+            <div>
+                <strong id="stationOneName">Station 1</strong>
+                <small id="stationOneCount"></small>
+            </div>
+        </div>
+
+        <div class="comparison-station">
+            <span class="comparison-dot second-dot"></span>
+            <div>
+                <strong id="stationTwoName">Station 2</strong>
+                <small id="stationTwoCount"></small>
+            </div>
+        </div>
+    </div>
+
+    <div id="comparisonResults" class="comparison-results"></div>
+
+    {% else %}
+    <div class="empty-state">
+        <h3>Not enough station locations</h3>
+        <p>At least two distinct station locations are required for comparison.</p>
+    </div>
+    {% endif %}
+</section>
+
+<!-- DISTRICT HEATMAP -->
+<section class="panel visual-section">
+    <div class="panel-heading">
+        <div>
+            <div class="eyebrow">DISTRICT-WISE SCREENING</div>
+            <h2>Groundwater concern heatmap
+    <span class="info-tip" title="Concern rate is the percentage of observations with at least one selected parameter exceeding a project screening threshold.">i</span>
+</h2>
+            <p class="muted">
+                Districts coloured according to the percentage of observations
+                with one or more screening exceedances.
+            </p>
+        </div>
+        <span class="pill">{{ district_count }} districts</span>
+    </div>
+
+    <div class="heatmap-legend">
+        <span><i class="heat-key low"></i> Low: below 25%</span>
+        <span><i class="heat-key moderate"></i> Moderate: 25–49.9%</span>
+        <span><i class="heat-key high"></i> High: 50–74.9%</span>
+        <span><i class="heat-key very-high"></i> Very high: 75% or above</span>
+    </div>
+
+    <div class="district-heatmap">
+        {% for item in heatmap_records %}
+        <article class="heat-tile {{ item.level }}">
+            <div class="heat-tile-top">
+                <strong>{{ item.district }}</strong>
+                <span>{{ item.rate }}%</span>
+            </div>
+            <div class="heat-bar">
+                <span style="width: {{ item.rate }}%;"></span>
+            </div>
+            <div class="heat-tile-bottom">
+                <span>{{ item.concerns }} concern records</span>
+                <span>{{ item.observations }} observations</span>
+            </div>
+            <small>{{ item.level_label }} screening level</small>
+        </article>
+        {% else %}
+        <div class="empty-state">
+            <h3>No district records available</h3>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="notice notice-warning">
+        <b>Interpretation note</b>
+        <span>
+            These tiles represent preliminary screening indicators based on
+            project thresholds for pH, hardness, chloride and sulphate.
+            They are not official contamination classifications or direct
+            measurements of human health risk. Districts with different
+            observation counts should be interpreted with care.
+        </span>
+    </div>
+</section>
+
+<section class="panel visual-section methodology-panel">
+    <div class="eyebrow">PROJECT METHODOLOGY</div>
+    <h2>Understanding the analysis
+        <span class="info-tip" title="These explanations describe the project's analytical methods and assumptions.">i</span>
+    </h2>
+
+    <div class="method-grid">
+        <div>
+            <h3>Station prioritization</h3>
+            <p>Stations are ranked using screening exceedance rates and repeat-observation support, combined through a weighted priority score.</p>
+        </div>
+        <div>
+            <h3>K-Means clustering</h3>
+            <p>Standardized water-quality parameters are grouped into three exploratory clusters to identify similar groundwater quality patterns.</p>
+        </div>
+        <div>
+            <h3>Population exposure</h3>
+            <p>District population is combined with groundwater screening concern rates as a proxy for potential exposure prioritization, not actual consumption or health risk.</p>
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const stationData = {{ station_data|tojson }};
+
+const parameterInfo = [
+    { key: "pH", label: "Average pH", unit: "" },
+    { key: "EC", label: "Electrical conductivity", unit: "" },
+    { key: "Hardness", label: "Total hardness", unit: "mg/L" },
+    { key: "Chloride", label: "Chloride", unit: "mg/L" },
+    { key: "Sulphate", label: "Sulphate", unit: "mg/L" }
+];
+
+function formatReading(value, unit) {
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) {
+        return "N/A";
+    }
+    return Number(value).toLocaleString("en-IN", {
+        maximumFractionDigits: 2
+    }) + (unit ? " " + unit : "");
+}
+
+function renderStationComparison() {
+    const firstSelect = document.getElementById("stationOne");
+    const secondSelect = document.getElementById("stationTwo");
+
+    if (!firstSelect || !secondSelect) return;
+
+    let firstIndex = Number(firstSelect.value);
+    let secondIndex = Number(secondSelect.value);
+
+    if (firstIndex === secondIndex) {
+        const alternative = stationData.findIndex(
+            (station, index) => index !== firstIndex
+        );
+
+        if (alternative !== -1) {
+            secondIndex = alternative;
+            secondSelect.value = String(alternative);
+        }
+    }
+
+    const first = stationData[firstIndex];
+    const second = stationData[secondIndex];
+
+    if (!first || !second) return;
+
+    document.getElementById("stationOneName").textContent = first.label;
+    document.getElementById("stationTwoName").textContent = second.label;
+
+    document.getElementById("stationOneCount").textContent =
+        first.observations + " observations";
+
+    document.getElementById("stationTwoCount").textContent =
+        second.observations + " observations";
+
+    const results = document.getElementById("comparisonResults");
+    results.innerHTML = "";
+
+    parameterInfo.forEach(parameter => {
+        const valueOne = first[parameter.key];
+        const valueTwo = second[parameter.key];
+
+        const numericValues = [valueOne, valueTwo]
+            .filter(value => value !== null && Number.isFinite(Number(value)))
+            .map(Number);
+
+        const maximum = Math.max(...numericValues, 0);
+
+        const widthOne = maximum > 0 && valueOne !== null
+            ? Math.max(0, Number(valueOne) / maximum * 100) : 0;
+
+        const widthTwo = maximum > 0 && valueTwo !== null
+            ? Math.max(0, Number(valueTwo) / maximum * 100) : 0;
+
+        const row = document.createElement("div");
+        row.className = "comparison-row";
+
+        const title = document.createElement("div");
+        title.className = "comparison-parameter";
+        title.textContent = parameter.label;
+
+        const values = document.createElement("div");
+        values.className = "comparison-values";
+
+        const firstValue = document.createElement("strong");
+        firstValue.textContent = formatReading(valueOne, parameter.unit);
+
+        const secondValue = document.createElement("strong");
+        secondValue.textContent = formatReading(valueTwo, parameter.unit);
+
+        values.append(firstValue, secondValue);
+
+        const bars = document.createElement("div");
+        bars.className = "comparison-bars";
+
+        const barOne = document.createElement("span");
+        barOne.className = "comparison-bar first-bar";
+        barOne.style.width = widthOne + "%";
+
+        const barTwo = document.createElement("span");
+        barTwo.className = "comparison-bar second-bar";
+        barTwo.style.width = widthTwo + "%";
+
+        const tracks = document.createElement("div");
+        tracks.className = "comparison-track";
+        tracks.appendChild(barOne);
+
+        const secondTrack = document.createElement("div");
+        secondTrack.className = "comparison-track";
+        secondTrack.appendChild(barTwo);
+
+        bars.append(tracks, secondTrack);
+        row.append(title, values, bars);
+        results.appendChild(row);
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const first = document.getElementById("stationOne");
+    const second = document.getElementById("stationTwo");
+
+    if (first && second) {
+        first.addEventListener("change", renderStationComparison);
+        second.addEventListener("change", renderStationComparison);
+        renderStationComparison();
+    }
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,113 @@
+
+{% extends "base.html" %}
+{% block title %}Data Explorer · {{ project_name }}{% endblock %}
+
+{% block content %}
+<section class="page-title-row">
+    <div>
+        <div class="eyebrow">GROUNDWATER RECORD MANAGEMENT</div>
+        <h1>Monitoring data explorer</h1>
+        <p class="lead">Search and filter the available groundwater monitoring observations.</p>
+    </div>
+    <span class="title-icon">⌕</span>
+</section>
+
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <div class="eyebrow">SEARCH AND FILTER</div>
+            <h2>Observation filters</h2>
+        </div>
+        <span class="pill">Interactive explorer</span>
+    </div>
+
+    <form method="GET" action="{{ url_for('explorer') }}" class="explorer-filters">
+        <div class="filter-field">
+            <label for="district">District</label>
+            <select id="district" name="district">
+                <option value="">All districts</option>
+                {% for d in districts %}
+                <option value="{{ d }}" {% if selected_district == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="year">Year</label>
+            <select id="year" name="year">
+                <option value="">All years</option>
+                {% for y in years %}
+                <option value="{{ y }}" {% if selected_year|string == y|string %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="station">Station name</label>
+            <input id="station" name="station" type="search"
+                   value="{{ station_search }}" placeholder="Search station...">
+        </div>
+
+        <button class="btn btn-primary" type="submit">Apply filters</button>
+        <a class="btn btn-small" href="{{ url_for('explorer') }}">Reset</a>
+    </form>
+</section>
+
+<section class="metric-grid two-metrics">
+    <article class="metric-card">
+        <div class="metric-top"><span>Matching observations</span><span class="metric-symbol">▤</span></div>
+        <strong>{{ total_matches }}</strong>
+        <small>Records matching the selected filters</small>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>Displayed records</span><span class="metric-symbol">⌕</span></div>
+        <strong>{{ preview_limit }}</strong>
+        <small>Maximum preview size: 200 records</small>
+    </article>
+</section>
+
+<section class="panel table-panel">
+    <div class="panel-heading">
+        <div>
+            <div class="eyebrow">FILTERED MONITORING DATA</div>
+            <h2>Observation results</h2>
+        </div>
+        <a class="btn btn-primary"
+           href="{{ url_for('export_filtered', district=selected_district, year=selected_year, station=station_search) }}">
+            Download filtered CSV ↓
+        </a>
+    </div>
+
+    {% if records %}
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    {% for col in columns %}
+                    <th>{{ col }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in records %}
+                <tr>
+                    {% for col in columns %}
+                    <td>{{ row[col] if row[col] is not none else '—' }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No matching observations found</h3>
+        <p>Try changing the district, year or station search.</p>
+    </div>
+    {% endif %}
+
+    <p class="chart-note">
+        The table displays up to 200 matching records. The CSV download includes all matching records.
+    </p>
+</section>
+{% endblock %}
